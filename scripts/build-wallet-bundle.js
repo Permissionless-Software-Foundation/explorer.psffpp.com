@@ -57,6 +57,14 @@ async function main () {
         globals: { buffer: true, process: true }
       })
     ],
+    // Browsers have no `global` binding (Node-only). Without this define the
+    // bundle throws `ReferenceError: global is not defined` at script load and
+    // window.SlpWallet is never assigned. Mirrors minimal-slp-wallet's own
+    // esbuild.config.js.
+    define: {
+      global: 'globalThis',
+      'process.env.NODE_ENV': '"production"'
+    },
     footer: { js: FOOTER }
   })
 
