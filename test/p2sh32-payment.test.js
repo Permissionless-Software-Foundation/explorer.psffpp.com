@@ -13,7 +13,6 @@
 
 const assert = require('assert')
 const ecashaddr = require('ecashaddrjs')
-const BchWallet = require('minimal-slp-wallet')
 const BundledWallet = require('../public/minimal-slp-wallet.min.js')
 
 // Public BIP39 test vector mnemonic. Never funded, never use for real funds.
@@ -147,6 +146,10 @@ async function run () {
 
   let wallet
   try {
+    // minimal-slp-wallet 7.x is ESM-first. Its CJS dist bundle renames bigi's
+    // BigInteger constructor, which breaks typeforce signing, so import the
+    // ESM entry for the node wallet.
+    const { default: BchWallet } = await import('minimal-slp-wallet')
     wallet = new BchWallet(TEST_MNEMONIC, {
       restURL: 'http://localhost:1/',
       interface: 'rest-api',
@@ -159,16 +162,30 @@ async function run () {
     process.exit(1)
   }
 
-  test('should have the P2SH32 dependency patches applied', async () => {
-    // CI-hardening: apply the vendored dependency patches BEFORE any test runs, so a
-    // stale or fresh CI workspace (npm ci with a lockfile lacking hasInstallScript,
-    // or --ignore-scripts installs) can never test unpatched node_modules. Idempotent.
-    require('../patches/apply-patches.js')()
+  test('should have native P2SH32 support in the node wallet and the bundled wallet', async () => {
+    const hint = 'minimal-slp-wallet 7.x must expose P2SH32 support natively'
 
-    const hint = 'Missing P2SH32 dependency patch. Run: npm run patch:deps'
     assert.strictEqual(typeof wallet.bchjs.Address.isP2SH32Address, 'function', hint)
     assert.strictEqual(
       typeof wallet.bchjs.TransactionBuilder.p2sh32OutputScript,
+      'function',
+      hint
+    )
+
+    const bundledWallet = new BundledWallet(TEST_MNEMONIC, {
+      restURL: 'http://localhost:1/',
+      interface: 'rest-api',
+      hdPath: TEST_HD_PATH
+    })
+    await bundledWallet.walletInfoPromise
+
+    assert.strictEqual(
+      typeof bundledWallet.bchjs.Address.isP2SH32Address,
+      'function',
+      hint
+    )
+    assert.strictEqual(
+      typeof bundledWallet.bchjs.TransactionBuilder.p2sh32OutputScript,
       'function',
       hint
     )
