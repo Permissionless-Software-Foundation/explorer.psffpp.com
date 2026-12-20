@@ -30,13 +30,18 @@
     "vm-browserify": "^1.1.2"
   },
   "scripts": {
+    "postinstall": "node patches/apply-patches.js",
+    "patch:deps": "node patches/apply-patches.js",
+    "build:wallet": "node patches/build-wallet-bundle.js",
+    "prebuild": "node patches/apply-patches.js && node patches/build-wallet-bundle.js",
     "start": "react-app-rewired start",
     "build": "react-app-rewired build",
-    "test": "npm run lint",
+    "test": "node test/p2sh32-payment.test.js",
     "eject": "react-app-rewired eject",
     "lint": "standard --env mocha --fix",
     "pub": "node deploy/publish-main.js",
-    "pub:ghp": "./deploy/publish-gh-pages.sh"
+    "pub:ghp": "./deploy/publish-gh-pages.sh",
+    "pretest": "node patches/apply-patches.js"
   },
   "eslintConfig": {
     "extends": "react-app"
@@ -54,11 +59,13 @@
     ]
   },
   "devDependencies": {
+    "browserify": "17.0.0",
     "husky": "9.1.7",
     "minimal-slp-wallet": "5.13.1",
     "react-app-rewired": "^2.2.1",
     "semantic-release": "24.2.3",
-    "standard": "17.0.0"
+    "standard": "17.0.0",
+    "tinyify": "3.0.0"
   },
   "release": {
     "publish": [
