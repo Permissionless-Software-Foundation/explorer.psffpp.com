@@ -160,6 +160,11 @@ async function run () {
   }
 
   test('should have the P2SH32 dependency patches applied', async () => {
+    // CI-hardening: apply the vendored dependency patches BEFORE any test runs, so a
+    // stale or fresh CI workspace (npm ci with a lockfile lacking hasInstallScript,
+    // or --ignore-scripts installs) can never test unpatched node_modules. Idempotent.
+    require('../patches/apply-patches.js')()
+
     const hint = 'Missing P2SH32 dependency patch. Run: npm run patch:deps'
     assert.strictEqual(typeof wallet.bchjs.Address.isP2SH32Address, 'function', hint)
     assert.strictEqual(

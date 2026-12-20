@@ -257,3 +257,6 @@ function main () {
 }
 
 main()
+
+module.exports = function patchSync () { return main() }
+if (require.main === module) main()
