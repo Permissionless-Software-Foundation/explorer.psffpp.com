@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PSF FPP Explorer</title>
+    <script>
+      /*
+        Single Page App fallback for GitHub Pages (the standard
+        spa-github-pages redirect).
+
+        This site is a static SPA, but it has real routes (/explorer,
+        /tx/<txid>, /user-data/<id>, ...). GitHub Pages has no rewrite rule, so a
+        direct hit on a deep link - or a refresh on one - is answered with this
+        file and a 404 status, and the SPA never boots.
+
+        Fix: turn the path into a query string and reload the site root. The
+        inline script in index.html turns it back into a path with
+        history.replaceState() before React Router mounts.
+
+        `segmentCount` is the one knob to change if the app is ever served from
+        a sub-path (e.g. '/explorer.psffpp.com/tx/<txid>' -> 1). It is 0 today
+        because the custom domain serves the app from the root.
+      */
+      (function () {
+        var segmentCount = 0
+        var l = window.location
+        var base = l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '')
+
+        l.replace(
+          base +
+          l.pathname.split('/').slice(0, 1 + segmentCount).join('/') + '/?/' +
+          l.pathname.slice(1).split('/').slice(segmentCount).join('/').replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash
+        )
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>

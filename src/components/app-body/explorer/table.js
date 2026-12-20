@@ -1,6 +1,8 @@
 import React, { useState, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck, faXmark, faThumbtack, faClock, faCopy } from '@fortawesome/free-solid-svg-icons'
+import { formatFileSize } from '../../../utils/format-file-size'
 import '../../../App.css'
 
 const CustomCopyOnClick = (props) => {
@@ -61,14 +63,11 @@ const ExplorerTable = ({ pins, appData }) => {
   const formatDate = (date) => {
     return new Date(date).toLocaleString()
   }
-  const formatFileSize = (bytes) => {
-    if (!bytes) return 'N/A'
-    const mb = bytes / (1024 * 1024)
-    if (mb < 0.01) {
-      const kb = bytes / 1024
-      return `${kb.toFixed(2)} KB`
-    }
-    return `${mb.toFixed(2)} MB`
+  // The payment txid buys the pin. Link it to the receipt view (/tx/<txid>),
+  // which displays the JSON document served by the back end.
+  const truncatePaymentTxid = (txid) => {
+    if (!txid) return 'N/A'
+    return <Link to={`/tx/${txid}`}>{txid.slice(0, 4)}...{txid.slice(-4)}</Link>
   }
   return (
     <div className='explorer-table-container mb-4'>
@@ -78,6 +77,7 @@ const ExplorerTable = ({ pins, appData }) => {
             <th className='explorer-table-cell'>File Name</th>
             <th className='explorer-table-cell'>File Size</th>
             <th className='explorer-table-cell'>Recorded</th>
+            <th className='explorer-table-cell'>Payment</th>
             <th className='explorer-table-cell'>Valid</th>
             <th className='explorer-table-cell'>Pinned</th>
             <th className='explorer-table-cell'>CID</th>
@@ -91,6 +91,7 @@ const ExplorerTable = ({ pins, appData }) => {
               <td className='explorer-table-cell'>{pin.filename}</td>
               <td className='explorer-table-cell'>{formatFileSize(pin.fileSize)}</td>
               <td className='explorer-table-cell'>{formatDate(pin.recordTime)}</td>
+              <td className='explorer-table-cell'>{truncatePaymentTxid(pin.proofOfBurnTxid)}</td>
               <td className='explorer-table-cell'>
                 {pin.validClaim
                   ? (

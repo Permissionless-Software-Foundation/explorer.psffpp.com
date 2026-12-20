@@ -3,7 +3,7 @@
 */
 
 // Global npm libraries
-import React, { useEffect, useCallback } from 'react'
+import React, { useEffect, useCallback, useRef } from 'react'
 
 // Local libraries
 import './App.css'
@@ -16,10 +16,27 @@ import { UninitializedView, InitializedView } from './components/starter-views'
 
 const sigleViewPaths = ['/profile', 'user-data']
 
+// Views that must render without a wallet. A pin receipt (/tx/<txid>) is a
+// verifiability page: it has to load even when the wallet library or the back
+// end is degraded, because that is exactly when somebody is checking whether a
+// pin is real. TxView only uses appData.serverUrl and appData.appUtil.
+//
+// Everything under /tx/ is wallet-less, not just well-formed txids: the view
+// validates the parameter itself, and a pasted garbage txid has to show that
+// validation message instead of stalling behind the startup modal.
+const walletlessPaths = [/^\/tx\//i]
+
+const isWalletlessPath = () => {
+  return walletlessPaths.some(regex => regex.test(window.location.pathname))
+}
+
 function App (props) {
   // Load all the app state into a single object that can be passed to child
   // components.
   const appData = useAppState()
+
+  // The wallet-less setup only needs to run once per mount.
+  const walletlessSetupDone = useRef(false)
 
   // Add a new line to the waiting modal.
   const addToModal = useCallback((inStr, appData) => {
@@ -106,6 +123,22 @@ function App (props) {
   /** Load all required data before component start. */
   useEffect(() => {
     async function asyncEffect () {
+      // Wallet-less fast path: skip wallet init entirely and unblock the startup
+      // modal so <AppBody> renders the view. asyncInitStarted is deliberately
+      // left alone, so that navigating away from the receipt (to /balance or
+      // /pin-claim, say) still starts the wallet on the next pass.
+      if (isWalletlessPath()) {
+        if (!walletlessSetupDone.current) {
+          walletlessSetupDone.current = true
+          appData.setHideSpinner(true)
+          appData.setShowStartModal(false)
+          appData.setDenyClose(false)
+          appData.setAsyncInitFinished(true)
+          appData.setAsyncInitSucceeded(true)
+        }
+        return
+      }
+
       const singleView = await isSignleView()
       console.log('asyncInitStarted: ', appData.asyncInitStarted)
 

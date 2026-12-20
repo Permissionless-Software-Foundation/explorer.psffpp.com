@@ -4,6 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PSF FPP Explorer</title>
+    <script>
+      /*
+        Restore a deep link that was rewritten by 404.html (GitHub Pages has no
+        rewrite rule, so an unknown path is answered with 404.html, which reloads
+        the site root with the path encoded in the query string).
+
+        This runs before the React bundle, so BrowserRouter sees the real path
+        (e.g. /tx/<txid>) instead of '/'. It is a no-op for every normal request.
+      */
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function (s) {
+            return s.replace(/~and~/g, '&')
+          }).join('?')
+
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash)
+        }
+      })(window.location)
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
