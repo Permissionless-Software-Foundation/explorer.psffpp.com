@@ -81,6 +81,12 @@ class PinClaimAsync {
       return { paymentTxid, claimTxid }
     } catch (error) {
       console.log('Error pinning file with BCH', error)
+      // The wallet library throws terse errors like "UTXO list is empty" when
+      // the wallet has no BCH to spend. Make the message actionable so users
+      // with a fresh, empty wallet know what to do next.
+      if (error.message && error.message.toLowerCase().includes('utxo list is empty')) {
+        throw new Error('UTXO list is empty - Add BCH to your wallet')
+      }
       throw error
     }
   }
