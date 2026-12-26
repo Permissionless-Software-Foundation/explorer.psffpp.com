@@ -1,11 +1,11 @@
 /*
-  Rebuilds public/minimal-slp-wallet.min.js from minimal-slp-wallet@7.2.0.
+  Rebuilds public/minimal-slp-wallet.min.js from minimal-slp-wallet (see package.json for the pinned version).
 
   The explorer serves the wallet as a static <script> from public/, so the
   bundle has to expose the wallet class as window.SlpWallet (and as the CommonJS
   export, which the offline tests require()).
 
-  minimal-slp-wallet@7.2.0 ships P2SH32 support natively, so there are no
+  minimal-slp-wallet (see package.json for the pinned version).ships P2SH32 support natively, so there are no
   dependency patches. Its prebuilt dist bundles are not usable here though:
   both dist/minimal-slp-wallet.cjs and dist/minimal-slp-wallet.min.js rename
   bigi's BigInteger constructor (to BigInteger2 / a minified name), which breaks
